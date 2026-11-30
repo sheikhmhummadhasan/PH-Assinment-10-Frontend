@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import {
   FaBusAlt,
   FaBars,
@@ -19,6 +18,7 @@ import {
   FaTachometerAlt,
 } from "react-icons/fa";
 import { authClient } from "@/app/lib/auth-client";
+import { useTheme } from "@teispace/next-themes";
 
 
 const Navbar = () => {

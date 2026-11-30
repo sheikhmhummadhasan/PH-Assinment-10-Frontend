@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/Components/Navbar";
 import ThemeProvider from "@/Components/ThemeProvider";
+import Footer from "@/Components/Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,7 +24,8 @@ export default function RootLayout({ children }) {
         <ThemeProvider>
           <Navbar />
           {children}
-          <Toaster />
+          <Footer />
+          <Toaster position="top-right" />
         </ThemeProvider>
       </body>
     </html>
