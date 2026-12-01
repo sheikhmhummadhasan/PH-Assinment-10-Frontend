@@ -1,4 +1,3 @@
-
 import { betterAuth } from "better-auth";
 import { admin } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
@@ -34,33 +33,15 @@ export const auth = betterAuth({
     additionalFields: {
       accountType: {
         type: "string",
-        required: true,
-        input: true,
+        required: false,
+        defaultValue: "user",
+        input: false,
       },
-      companyName: {
+      status: {
         type: "string",
         required: false,
-        input: true,
-      },
-      phone: {
-        type: "string",
-        required: false,
-        input: true,
-      },
-      businessType: {
-        type: "string",
-        required: false,
-        input: true,
-      },
-      businessAddress: {
-        type: "string",
-        required: false,
-        input: true,
-      },
-      businessDescription: {
-        type: "string",
-        required: false,
-        input: true,
+        defaultValue: "pending",
+        input: false,
       },
     },
   },

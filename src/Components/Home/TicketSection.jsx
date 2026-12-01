@@ -1,4 +1,5 @@
 
+import Link from "next/link";
 import TicketCard from "./TicketCard";
 
 const TicketSection = ({ title, subtitle, tickets = [], viewAll = false }) => {
@@ -17,12 +18,12 @@ const TicketSection = ({ title, subtitle, tickets = [], viewAll = false }) => {
           </div>
 
           {viewAll && (
-            <a
+            <Link
               href="/all-tickets"
               className="font-semibold text-[#0F766E] hover:text-[#F97316]"
             >
               View All →
-            </a>
+            </Link>
           )}
         </div>
 

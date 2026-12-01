@@ -8,23 +8,22 @@ const AllTickets = ({ tickets = [] }) => {
   const [search, setSearch] = useState("");
   const [transport, setTransport] = useState("All");
 
-  const filteredTickets = useMemo(() => {
-    return tickets.filter((ticket) => {
-      const isPending =
-        ticket.status?.toLowerCase().trim() === "pending";
+const filteredTickets = useMemo(() => {
+  return tickets.filter((ticket) => {
+    const isApproved = ticket.status === "approved";
 
-      const matchesSearch =
-        ticket.ticketTitle?.toLowerCase().includes(search.toLowerCase()) ||
-        ticket.from?.toLowerCase().includes(search.toLowerCase()) ||
-        ticket.to?.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch =
+      ticket.ticketTitle?.toLowerCase().includes(search.toLowerCase()) ||
+      ticket.from?.toLowerCase().includes(search.toLowerCase()) ||
+      ticket.to?.toLowerCase().includes(search.toLowerCase());
 
-      const matchesTransport =
-        transport === "All" ||
-        ticket.transportType?.toLowerCase() === transport.toLowerCase();
+    const matchesTransport =
+      transport === "All" ||
+      ticket.transportType?.toLowerCase() === transport.toLowerCase();
 
-      return isPending && matchesSearch && matchesTransport;
-    });
-  }, [tickets, search, transport]);
+    return isApproved && matchesSearch && matchesTransport;
+  });
+}, [tickets, search, transport]);
 
   return (
     <section className="min-h-screen bg-[#F8FAFC] px-6 py-16 dark:bg-[#0B1220] md:px-10">

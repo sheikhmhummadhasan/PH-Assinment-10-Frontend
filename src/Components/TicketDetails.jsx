@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -11,7 +12,6 @@ import {
   Ship,
   Ticket,
   ShieldCheck,
-  Wifi,
   ArrowRight,
   Users,
   Timer,
@@ -28,7 +28,6 @@ const TicketDetails = ({ ticket }) => {
   const [timeLeft, setTimeLeft] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
-
   const [bookingLoading, setBookingLoading] = useState(false);
 
   const departureDate = new Date(
@@ -69,20 +68,34 @@ const TicketDetails = ({ ticket }) => {
   const TransportIcon =
     transportIcons[ticket.transportType?.toLowerCase()] || Ticket;
 
+  // Available ticket quantity
   const availableSeats = Math.max(0, Number(ticket.quantity) || 0);
 
+  // Ticket approval check
+  const isApproved = ticket.status === "approved";
+
+  // Departure time check
   const isExpired = timeLeft?.expired || !isValidDate;
 
+  // Booking permission check
   const canBook =
+    isApproved &&
     !isExpired &&
     availableSeats > 0;
 
+  // Total price calculation
   const totalPrice = quantity * Number(ticket.price);
 
+  // Booking handler - API will be connected later
   const handleBooking = async (e) => {
     e.preventDefault();
 
-    if (!canBook || quantity < 1 || quantity > availableSeats) {
+    if (
+      !canBook ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > availableSeats
+    ) {
       return;
     }
 
@@ -97,9 +110,7 @@ const TicketDetails = ({ ticket }) => {
 
   return (
     <section className="min-h-screen bg-[#F8FAFC] px-5 py-12 dark:bg-[#0B1220] md:px-10">
-
       <div className="mx-auto max-w-6xl">
-
         <div className="mb-8">
           <p className="mb-2 text-sm font-semibold text-[#0F766E]">
             HOME / TICKETS / DETAILS
@@ -111,11 +122,8 @@ const TicketDetails = ({ ticket }) => {
         </div>
 
         <div className="grid gap-8 lg:grid-cols-3">
-
           <div className="space-y-7 lg:col-span-2">
-
             <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white dark:border-white/10 dark:bg-[#131C2E]">
-
               <div className="relative h-72 md:h-[420px]">
                 <img
                   src={ticket.image}
@@ -130,11 +138,12 @@ const TicketDetails = ({ ticket }) => {
               </div>
 
               <div className="p-6 md:p-8">
-
                 <div className="mb-8 flex flex-col items-center justify-between gap-6 rounded-2xl bg-[#F8FAFC] p-6 dark:bg-[#0B1220] sm:flex-row">
-
                   <div className="text-center sm:text-left">
-                    <p className="mb-2 text-sm text-[#64748B]">Departure</p>
+                    <p className="mb-2 text-sm text-[#64748B]">
+                      Departure
+                    </p>
+
                     <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white">
                       {ticket.from}
                     </h2>
@@ -146,12 +155,14 @@ const TicketDetails = ({ ticket }) => {
                   />
 
                   <div className="text-center sm:text-right">
-                    <p className="mb-2 text-sm text-[#64748B]">Destination</p>
+                    <p className="mb-2 text-sm text-[#64748B]">
+                      Destination
+                    </p>
+
                     <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white">
                       {ticket.to}
                     </h2>
                   </div>
-
                 </div>
 
                 <h3 className="mb-5 text-xl font-bold text-[#0F172A] dark:text-white">
@@ -159,7 +170,6 @@ const TicketDetails = ({ ticket }) => {
                 </h3>
 
                 <div className="grid gap-5 sm:grid-cols-2">
-
                   <InfoItem
                     icon={TransportIcon}
                     label="Transport Type"
@@ -184,6 +194,11 @@ const TicketDetails = ({ ticket }) => {
                     value={ticket.departureTime}
                   />
 
+                  <InfoItem
+                    icon={ShieldCheck}
+                    label="Approval Status"
+                    value={isApproved ? "Approved" : "Not Approved"}
+                  />
                 </div>
 
                 <div className="my-8 border-t border-[#E2E8F0] dark:border-white/10" />
@@ -198,20 +213,20 @@ const TicketDetails = ({ ticket }) => {
                       key={index}
                       className="flex items-center gap-2 rounded-xl bg-[#F8FAFC] px-4 py-3 text-sm font-medium text-[#0F172A] dark:bg-[#0B1220] dark:text-gray-300"
                     >
-                      <ShieldCheck size={17} className="text-[#0F766E]" />
+                      <ShieldCheck
+                        size={17}
+                        className="text-[#0F766E]"
+                      />
                       {perk}
                     </span>
                   ))}
                 </div>
-
               </div>
             </div>
           </div>
 
           <div className="space-y-6">
-
             <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 dark:border-white/10 dark:bg-[#131C2E]">
-
               <p className="text-sm text-[#64748B]">
                 Ticket Price
               </p>
@@ -236,6 +251,23 @@ const TicketDetails = ({ ticket }) => {
                 </span>
               </div>
 
+              <div className="mb-6 flex items-center justify-between">
+                <span className="flex items-center gap-2 text-sm text-[#64748B]">
+                  <ShieldCheck size={18} />
+                  Approval Status
+                </span>
+
+                <span
+                  className={`rounded-lg px-3 py-1 text-xs font-bold ${
+                    isApproved
+                      ? "bg-green-100 text-green-700"
+                      : "bg-orange-100 text-orange-700"
+                  }`}
+                >
+                  {isApproved ? "Approved" : "Not Approved"}
+                </span>
+              </div>
+
               <button
                 onClick={() => {
                   setQuantity(1);
@@ -244,24 +276,25 @@ const TicketDetails = ({ ticket }) => {
                 disabled={!canBook}
                 className="w-full rounded-xl bg-[#0F766E] py-4 font-bold text-white transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:bg-gray-400"
               >
-                {!canBook
-                  ? isExpired
+                {!isApproved
+                  ? "Not Approved Yet"
+                  : isExpired
                     ? "Departure Passed"
-                    : "Sold Out"
-                  : "Book Now"}
+                    : availableSeats === 0
+                      ? "Sold Out"
+                      : "Book Now"}
               </button>
 
               <p className="mt-4 text-center text-xs text-[#64748B]">
                 <ShieldCheck size={14} className="mr-1 inline" />
                 Secure ticket booking
               </p>
-
             </div>
 
             <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 dark:border-white/10 dark:bg-[#131C2E]">
-
               <div className="mb-5 flex items-center gap-2">
                 <Timer className="text-[#F97316]" />
+
                 <h3 className="font-bold text-[#0F172A] dark:text-white">
                   Departure Countdown
                 </h3>
@@ -286,6 +319,7 @@ const TicketDetails = ({ ticket }) => {
                       <p className="text-2xl font-extrabold text-[#0F766E] dark:text-teal-400">
                         {String(value).padStart(2, "0")}
                       </p>
+
                       <p className="mt-1 text-xs text-[#64748B]">
                         {label}
                       </p>
@@ -297,20 +331,14 @@ const TicketDetails = ({ ticket }) => {
                   Countdown unavailable. Check departure date and time.
                 </p>
               )}
-
             </div>
-
           </div>
-
         </div>
-
       </div>
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
-
           <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl dark:bg-[#131C2E]">
-
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white">
                 Book Your Ticket
@@ -322,9 +350,8 @@ const TicketDetails = ({ ticket }) => {
             </div>
 
             <form onSubmit={handleBooking}>
-
               <label className="mb-2 block text-sm font-semibold text-[#0F172A] dark:text-white">
-                Ticket Quantity
+                Select Ticket Quantity
               </label>
 
               <input
@@ -341,17 +368,28 @@ const TicketDetails = ({ ticket }) => {
               />
 
               <p className="mt-2 text-xs text-[#64748B]">
-                Maximum available: {availableSeats} seats
+                Maximum available: {availableSeats} tickets
               </p>
 
               <div className="my-6 rounded-xl bg-[#F8FAFC] p-4 dark:bg-[#0B1220]">
                 <div className="flex justify-between text-sm text-[#64748B]">
-                  <span>Price per ticket</span>
+                  <span>Available Tickets</span>
+                  <span>{availableSeats}</span>
+                </div>
+
+                <div className="mt-3 flex justify-between text-sm text-[#64748B]">
+                  <span>Selected Tickets</span>
+                  <span>{quantity || 0}</span>
+                </div>
+
+                <div className="mt-3 flex justify-between text-sm text-[#64748B]">
+                  <span>Price Per Ticket</span>
                   <span>৳{ticket.price}</span>
                 </div>
 
-                <div className="mt-3 flex justify-between font-bold text-[#0F172A] dark:text-white">
+                <div className="mt-3 flex justify-between border-t border-[#E2E8F0] pt-3 font-bold text-[#0F172A] dark:border-white/10 dark:text-white">
                   <span>Total Price</span>
+
                   <span className="text-[#0F766E]">
                     ৳{Number.isInteger(quantity) ? totalPrice : 0}
                   </span>
@@ -359,7 +397,6 @@ const TicketDetails = ({ ticket }) => {
               </div>
 
               <div className="flex gap-3">
-
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
@@ -381,16 +418,11 @@ const TicketDetails = ({ ticket }) => {
                 >
                   {bookingLoading ? "Processing..." : "Confirm Booking"}
                 </button>
-
               </div>
-
             </form>
-
           </div>
-
         </div>
       )}
-
     </section>
   );
 };
@@ -403,6 +435,7 @@ const InfoItem = ({ icon: Icon, label, value }) => (
 
     <div>
       <p className="text-xs text-[#64748B]">{label}</p>
+
       <p className="mt-1 font-semibold text-[#0F172A] dark:text-white">
         {value || "Not available"}
       </p>

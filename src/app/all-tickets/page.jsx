@@ -5,7 +5,7 @@ import { getTickets } from "../lib/machin";
 
 const AllTicketsPage = async () => {
   const tickets = await getTickets();
-
+  
   return (
     <main>
       <AllTickets tickets={tickets} />

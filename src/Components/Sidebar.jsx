@@ -129,9 +129,17 @@ const Sidebar = ({ user }) => {
 
         <div className="border-b border-[#E2E8F0] p-5 dark:border-white/10">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#CCFBF1] font-bold text-[#0F766E]">
-              {user?.name?.charAt(0)?.toUpperCase() || "A"}
-            </div>
+            {user?.image ? (
+              <img
+                src={user.image}
+                alt={user?.name || "Administrator"}
+                className="h-11 w-11 rounded-full object-cover"
+              />
+            ) : (
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#CCFBF1] font-bold text-[#0F766E]">
+                {user?.name?.charAt(0)?.toUpperCase() || "A"}
+              </div>
+            )}
 
             <div className="min-w-0">
               <p className="truncate font-semibold">

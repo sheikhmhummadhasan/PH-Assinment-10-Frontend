@@ -35,79 +35,130 @@ export const getTicketsById = async (id) => {
 };
 
 // get users
-export const getUsers = async() => {
-  const prom = await fetch(`${process.env.NEXT_PUBLIC_SURVER_URI}/users`,{
-     cache: "no-store",
-  });
-  const res = await prom.json();
-  return res;
-}
-// delete users
-export const deleteUsers = async(id) =>{
-  const prom = await fetch(`${process.env.NEXT_PUBLIC_SURVER_URI}/users/${id}`,{
-    method:"DELETE",
-    headers:{
-      ...(await authHeader())
-    }
-  });
-  const res = await prom.json();
-  if(!res){
-    toast.error('Somthings went to wrong!')
-  }else{
-    toast.success("Delete succesfully done..!")
-  }
-  return res
-}
-// update users as approve
-export const approveUsers = async(id, status) =>{
-  const prom = await fetch(`${process.env.NEXT_PUBLIC_SURVER_URI}/users/${id}`,{
-    method:"PATCH",
-    headers:{
-      'content-type' : 'application/json',
-      ...(await authHeader())
+export const getUsers = async () => {
+  const prom = await fetch(`${process.env.NEXT_PUBLIC_SURVER_URI}/users`, {
+    cache: "no-store",
+    headers: {
+      ...(await authHeader()),
     },
-    body:JSON.stringify({status})
   });
   const res = await prom.json();
   return res;
-}
+};
+// delete users
+export const deleteUsers = async (id) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/users/${id}`,
+    {
+      method: "DELETE",
+      headers: {
+        ...(await authHeader()),
+      },
+    },
+  );
+  const res = await prom.json();
+  if (!res) {
+    toast.error("Somthings went to wrong!");
+  } else {
+    toast.success("Delete succesfully done..!");
+  }
+  return res;
+};
+// update users as approve
+export const approveUsers = async (id, status) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/users/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        ...(await authHeader()),
+      },
+      body: JSON.stringify({ status }),
+    },
+  );
+  const res = await prom.json();
+  return res;
+};
+
+// advTrue tickets
+export const advTrueTickets = async (id) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets_advTrue/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        ...(await authHeader()),
+      },
+      body: JSON.stringify({ isAdvertised: true }),
+    },
+  );
+  const res = await prom.json();
+  return res;
+};
+// advFalse tickets
+export const advFalseTickets = async (id) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets_advFalse/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        ...(await authHeader()),
+      },
+      body: JSON.stringify({ isAdvertised: false }),
+    },
+  );
+  const res = await prom.json();
+  return res;
+};
 
 // approved tickets
-export const approveTickets = async(id, status) => {
-   console.log(status)
-  const prom = await fetch(`${process.env.NEXT_PUBLIC_SURVER_URI}/tickets/${id}`,{
-    method:"PATCH",
-    headers:{
-      'content-type': 'application/json',
-      ...(await authHeader()),
+export const approveTickets = async (id, status) => {
+  console.log(status);
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        ...(await authHeader()),
+      },
+      body: JSON.stringify({ status }),
     },
-    body:JSON.stringify({status})
-  });
+  );
   const res = await prom.json();
   return res;
-}
+};
 // reject tickets
-export const rejectTickets = async(id, status) => {
-  console.log(status)
-   const prom = await fetch(`${process.env.NEXT_PUBLIC_SURVER_URI}/tickets_reject/${id}`,{
-    method:"PATCH",
-    headers:{
-      'content-type': 'application/json',
-      ...(await authHeader()),
+export const rejectTickets = async (id, status) => {
+  console.log(status);
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets_reject/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        ...(await authHeader()),
+      },
+      body: JSON.stringify({ status }),
     },
-    body:JSON.stringify({status})
-  });
+  );
   const res = await prom.json();
   return res;
-}
+};
 // delete tickets
-export const deleteTickets = async(id) => {
-   const prom = await fetch(`${process.env.NEXT_PUBLIC_SURVER_URI}/tickets/${id}`,{
-    method:"DELETE",
-    headers:{
-      ...(await authHeader()),
+export const deleteTickets = async (id) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets/${id}`,
+    {
+      method: "DELETE",
+      headers: {
+        ...(await authHeader()),
+      },
     },
-  });
+  );
   const res = await prom.json();
   return res;
-}
+};

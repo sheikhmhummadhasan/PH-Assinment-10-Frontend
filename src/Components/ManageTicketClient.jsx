@@ -1,10 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import {
-  approveTickets,
-  deleteTickets,
-  rejectTickets,
-} from "@/app/lib/machin";
+import { approveTickets, deleteTickets, rejectTickets } from "@/app/lib/machin";
 import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import {
@@ -55,7 +51,7 @@ const ManageTicketClient = ({ initialTickets = [] }) => {
 
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this ticket?"
+      "Are you sure you want to delete this ticket?",
     );
     if (!confirmed) return;
     try {
@@ -112,7 +108,7 @@ const ManageTicketClient = ({ initialTickets = [] }) => {
 
             <tbody>
               {filteredTickets.map((ticket) => {
-                const ticketId =  ticket._id;
+                const ticketId = ticket._id;
                 const status = ticket.status;
                 const isApproved = status === "approved";
                 const isRejected = status === "rejected";
@@ -183,27 +179,19 @@ const ManageTicketClient = ({ initialTickets = [] }) => {
 
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
-                        {status === "pending" && (
-                          <>
-                            <button
-                              onClick={() =>
-                                handleApprove(ticketId, "approved")
-                              }
-                              className="rounded-lg bg-[#0F766E] px-3 py-2 text-xs font-bold text-white hover:bg-[#115E59]"
-                            >
-                              Approve
-                            </button>
+                        <button
+                          onClick={() => handleApprove(ticketId, "approved")}
+                          className="rounded-lg bg-[#0F766E] px-3 py-2 text-xs font-bold text-white hover:bg-[#115E59]"
+                        >
+                          Approve
+                        </button>
 
-                            <button
-                              onClick={() =>
-                                handleReject(ticketId, "rejected")
-                              }
-                              className="rounded-lg bg-orange-100 px-3 py-2 text-xs font-bold text-orange-700 hover:bg-orange-200"
-                            >
-                              Reject
-                            </button>
-                          </>
-                        )}
+                        <button
+                          onClick={() => handleReject(ticketId, "rejected")}
+                          className="rounded-lg bg-orange-100 px-3 py-2 text-xs font-bold text-orange-700 hover:bg-orange-200"
+                        >
+                          Reject
+                        </button>
 
                         <button
                           onClick={() => handleDelete(ticketId)}
@@ -222,10 +210,7 @@ const ManageTicketClient = ({ initialTickets = [] }) => {
 
           {filteredTickets.length === 0 && (
             <div className="py-16 text-center">
-              <Ticket
-                size={35}
-                className="mx-auto text-[#94A3B8]"
-              />
+              <Ticket size={35} className="mx-auto text-[#94A3B8]" />
 
               <h3 className="mt-3 font-bold text-[#0F172A] dark:text-white">
                 No tickets found

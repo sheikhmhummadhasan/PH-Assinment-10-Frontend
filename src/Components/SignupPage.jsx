@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -93,7 +92,7 @@ const SignupPage = () => {
 
     if (!validPassword) {
       setError(
-        "Password must contain uppercase, lowercase, number, special character and at least 8 characters"
+        "Password must contain uppercase, lowercase, number, special character and at least 8 characters",
       );
       return false;
     }
@@ -149,6 +148,7 @@ const SignupPage = () => {
         password: data.password,
         image: imageUrl,
         accountType: data.accountType,
+        status: "pending",
         companyName: data.companyName?.trim() || "",
         phone: data.phone?.trim() || "",
         businessType: data.businessType || "",
@@ -163,13 +163,12 @@ const SignupPage = () => {
       toast.success("Signup Successful!");
       router.push("/dashboard/user");
       router.refresh();
-
     } catch (error) {
       const message = error.message || "Something went wrong";
 
       if (
         ["already", "duplicate", "unique", "exists"].some((word) =>
-          message.toLowerCase().includes(word)
+          message.toLowerCase().includes(word),
         )
       ) {
         setError("This email is already registered. Please sign in instead.");
@@ -203,7 +202,6 @@ const SignupPage = () => {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-12 dark:bg-[#0B1220]">
       <div className="w-full max-w-md rounded-md border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8 dark:border-[#1F2A3D] dark:bg-[#131C2E]">
-
         <div className="mb-7 text-center">
           <Link
             href="/"
@@ -213,9 +211,7 @@ const SignupPage = () => {
               TB
             </span>
             Ticket
-            <span className="text-[#0F766E] dark:text-[#2DD4BF]">
-              Bari
-            </span>
+            <span className="text-[#0F766E] dark:text-[#2DD4BF]">Bari</span>
           </Link>
 
           <h1 className="mt-6 text-2xl font-bold text-[#0F172A] dark:text-[#E2E8F0]">
@@ -228,12 +224,7 @@ const SignupPage = () => {
         </div>
 
         <form onSubmit={handleSignup} className="space-y-4">
-
-          <input
-            type="hidden"
-            name="accountType"
-            value={accountType}
-          />
+          <input type="hidden" name="accountType" value={accountType} />
 
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#0F172A] dark:text-[#E2E8F0]">
@@ -281,7 +272,6 @@ const SignupPage = () => {
             </label>
 
             <div className="grid grid-cols-2 gap-3">
-
               <button
                 type="button"
                 onClick={() => {
@@ -311,13 +301,11 @@ const SignupPage = () => {
               >
                 Vendor
               </button>
-
             </div>
           </div>
 
           {accountType === "vendor" && (
             <div className="space-y-4 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-[#1F2A3D] dark:bg-[#0B1220]">
-
               <div>
                 <h3 className="font-semibold text-[#0F172A] dark:text-[#E2E8F0]">
                   Business Information
@@ -414,7 +402,6 @@ const SignupPage = () => {
                   className="w-full resize-none rounded-md border border-[#E2E8F0] bg-white px-3 py-3 text-sm outline-none focus:border-[#0F766E] dark:border-[#1F2A3D] dark:bg-[#131C2E] dark:text-white"
                 />
               </div>
-
             </div>
           )}
 
@@ -424,7 +411,6 @@ const SignupPage = () => {
             </label>
 
             <div className="flex items-center gap-4 rounded-md border border-dashed border-[#CBD5E1] p-3 dark:border-[#334155]">
-
               <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#F1F5F9] dark:bg-[#0B1220]">
                 {preview ? (
                   <img
@@ -433,10 +419,7 @@ const SignupPage = () => {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <FaCamera
-                    size={23}
-                    className="text-[#64748B]"
-                  />
+                  <FaCamera size={23} className="text-[#64748B]" />
                 )}
               </div>
 
@@ -461,7 +444,6 @@ const SignupPage = () => {
                   JPG, PNG or WebP. Maximum 5MB.
                 </p>
               </div>
-
             </div>
           </div>
 
@@ -471,7 +453,6 @@ const SignupPage = () => {
             </label>
 
             <div className="flex items-center gap-3 rounded-md border border-[#E2E8F0] px-3 dark:border-[#1F2A3D]">
-
               <FaLock className="text-[#64748B]" />
 
               <input
@@ -493,11 +474,9 @@ const SignupPage = () => {
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
-
             </div>
 
             <div className="mt-3 space-y-2">
-
               <div className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((item) => (
                   <div
@@ -539,7 +518,6 @@ const SignupPage = () => {
                   </p>
                 ))}
               </div>
-
             </div>
           </div>
 
@@ -556,14 +534,11 @@ const SignupPage = () => {
           >
             {loading ? "Creating Account..." : "Create Account"}
           </button>
-
         </form>
 
         <div className="my-5 flex items-center gap-3">
           <div className="h-px flex-1 bg-[#E2E8F0] dark:bg-[#1F2A3D]" />
-          <span className="text-xs text-[#64748B]">
-            OR CONTINUE WITH
-          </span>
+          <span className="text-xs text-[#64748B]">OR CONTINUE WITH</span>
           <div className="h-px flex-1 bg-[#E2E8F0] dark:bg-[#1F2A3D]" />
         </div>
 
@@ -586,7 +561,6 @@ const SignupPage = () => {
             Sign In
           </Link>
         </p>
-
       </div>
     </main>
   );
