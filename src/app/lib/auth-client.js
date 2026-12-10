@@ -6,5 +6,3 @@ export const authClient = createAuthClient({
   plugins: [adminClient()],
 });
 export const { signIn, signUp, signOut, useSession } = authClient;
-
-// npx auth@latest create-admin --email hasan2001onlin@gmail.com --name "Hasan Admin" --role admin --config ./src/app/lib/auth.js

@@ -13,7 +13,7 @@ const SettingPage = async () => {
     redirect("/login");
   }
 
-  if (session.user.role !== "admin") {
+  if (session.user.role !== "user") {
     redirect("/");
   }
 

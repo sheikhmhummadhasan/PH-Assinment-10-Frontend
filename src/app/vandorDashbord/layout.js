@@ -1,8 +1,8 @@
 export const instant = false
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import DashboardSidebar from "@/app/component/DashboardSidebar";
 import { auth } from "../lib/auth";
+import DashboardSidebar from "@/Components/DashboardSidebar";
 
 const VendorDashboardLayout = async ({ children }) => {
   const session = await auth.api.getSession({

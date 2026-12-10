@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -31,7 +30,7 @@ const TicketDetails = ({ ticket }) => {
   const [bookingLoading, setBookingLoading] = useState(false);
 
   const departureDate = new Date(
-    `${ticket.departureDate}T${ticket.departureTime}`
+    `${ticket.departureDate}T${ticket.departureTime}`,
   );
 
   const isValidDate = !Number.isNaN(departureDate.getTime());
@@ -77,12 +76,6 @@ const TicketDetails = ({ ticket }) => {
   // Departure time check
   const isExpired = timeLeft?.expired || !isValidDate;
 
-  // Booking permission check
-  const canBook =
-    isApproved &&
-    !isExpired &&
-    availableSeats > 0;
-
   // Total price calculation
   const totalPrice = quantity * Number(ticket.price);
 
@@ -90,22 +83,7 @@ const TicketDetails = ({ ticket }) => {
   const handleBooking = async (e) => {
     e.preventDefault();
 
-    if (
-      !canBook ||
-      !Number.isInteger(quantity) ||
-      quantity < 1 ||
-      quantity > availableSeats
-    ) {
-      return;
-    }
-
-    setBookingLoading(true);
-
-    try {
-      alert("Booking API এখনো connect করা হয়নি।");
-    } finally {
-      setBookingLoading(false);
-    }
+    alert("api are now connected now!!");
   };
 
   return (
@@ -140,24 +118,17 @@ const TicketDetails = ({ ticket }) => {
               <div className="p-6 md:p-8">
                 <div className="mb-8 flex flex-col items-center justify-between gap-6 rounded-2xl bg-[#F8FAFC] p-6 dark:bg-[#0B1220] sm:flex-row">
                   <div className="text-center sm:text-left">
-                    <p className="mb-2 text-sm text-[#64748B]">
-                      Departure
-                    </p>
+                    <p className="mb-2 text-sm text-[#64748B]">Departure</p>
 
                     <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white">
                       {ticket.from}
                     </h2>
                   </div>
 
-                  <ArrowRight
-                    size={30}
-                    className="text-[#F97316]"
-                  />
+                  <ArrowRight size={30} className="text-[#F97316]" />
 
                   <div className="text-center sm:text-right">
-                    <p className="mb-2 text-sm text-[#64748B]">
-                      Destination
-                    </p>
+                    <p className="mb-2 text-sm text-[#64748B]">Destination</p>
 
                     <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white">
                       {ticket.to}
@@ -213,10 +184,7 @@ const TicketDetails = ({ ticket }) => {
                       key={index}
                       className="flex items-center gap-2 rounded-xl bg-[#F8FAFC] px-4 py-3 text-sm font-medium text-[#0F172A] dark:bg-[#0B1220] dark:text-gray-300"
                     >
-                      <ShieldCheck
-                        size={17}
-                        className="text-[#0F766E]"
-                      />
+                      <ShieldCheck size={17} className="text-[#0F766E]" />
                       {perk}
                     </span>
                   ))}
@@ -227,9 +195,7 @@ const TicketDetails = ({ ticket }) => {
 
           <div className="space-y-6">
             <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 dark:border-white/10 dark:bg-[#131C2E]">
-              <p className="text-sm text-[#64748B]">
-                Ticket Price
-              </p>
+              <p className="text-sm text-[#64748B]">Ticket Price</p>
 
               <h2 className="mt-2 text-4xl font-extrabold text-[#0F766E] dark:text-teal-400">
                 ৳{ticket.price}
@@ -273,16 +239,17 @@ const TicketDetails = ({ ticket }) => {
                   setQuantity(1);
                   setModalOpen(true);
                 }}
-                disabled={!canBook}
-                className="w-full rounded-xl bg-[#0F766E] py-4 font-bold text-white transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:bg-gray-400"
+                // disabled={!canBook}
+                className="w-full rounded-lg bg-[#0F766E] py-4 font-bold text-white transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:bg-gray-400"
               >
-                {!isApproved
+                {/* {!isApproved
                   ? "Not Approved Yet"
                   : isExpired
                     ? "Departure Passed"
                     : availableSeats === 0
                       ? "Sold Out"
-                      : "Book Now"}
+                      : "Book Now"} */}
+                Book now
               </button>
 
               <p className="mt-4 text-center text-xs text-[#64748B]">
@@ -301,9 +268,7 @@ const TicketDetails = ({ ticket }) => {
               </div>
 
               {timeLeft?.expired ? (
-                <p className="font-bold text-red-500">
-                  Departure Time Passed
-                </p>
+                <p className="font-bold text-red-500">Departure Time Passed</p>
               ) : timeLeft ? (
                 <div className="grid grid-cols-4 gap-2">
                   {[
@@ -320,9 +285,7 @@ const TicketDetails = ({ ticket }) => {
                         {String(value).padStart(2, "0")}
                       </p>
 
-                      <p className="mt-1 text-xs text-[#64748B]">
-                        {label}
-                      </p>
+                      <p className="mt-1 text-xs text-[#64748B]">{label}</p>
                     </div>
                   ))}
                 </div>
@@ -400,24 +363,27 @@ const TicketDetails = ({ ticket }) => {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="flex-1 rounded-xl border border-[#E2E8F0] py-3 font-semibold text-[#64748B] dark:border-white/10"
+                  className="flex-1 rounded-lg border border-[#E2E8F0] bg-white py-3 text-sm font-semibold text-[#64748B] transition-all duration-200 hover:bg-gray-50 active:scale-[0.98] dark:border-white/10 dark:bg-[#131C2E] dark:text-gray-300 dark:hover:bg-white/5"
                 >
                   Cancel
                 </button>
 
-                <button
-                  type="submit"
-                  disabled={
-                    bookingLoading ||
-                    !Number.isInteger(quantity) ||
-                    quantity < 1 ||
-                    quantity > availableSeats ||
-                    !canBook
-                  }
-                  className="flex-1 rounded-xl bg-[#0F766E] py-3 font-bold text-white transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:bg-gray-400"
+                <form
+                  action="/api/checkout_sessions"
+                  method="POST"
+                  className="flex-1"
                 >
-                  {bookingLoading ? "Processing..." : "Confirm Booking"}
-                </button>
+                  <input type="hidden" name="ticketId" value={ticket._id} />
+                  <input type="hidden" name="quantity" value={quantity} />
+                  <button
+                    type="submit"
+                    role="link"
+                    disabled={bookingLoading}
+                    className="w-full rounded-lg bg-[#0F766E] py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#115E59] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-gray-400 disabled:shadow-none"
+                  >
+                    {bookingLoading ? "Processing..." : "Confirm Booking"}
+                  </button>
+                </form>
               </div>
             </form>
           </div>

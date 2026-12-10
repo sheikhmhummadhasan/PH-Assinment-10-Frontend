@@ -28,7 +28,7 @@ const SigninPage = () => {
         email,
         password,
       });
-
+      console.log(result)
       if (result.error) {
         throw new Error(result.error.message || "Sign in failed");
       }
@@ -49,7 +49,7 @@ const SigninPage = () => {
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/dashboard/user",
+        callbackURL: "/userDashbord",
       });
 
       if (result?.error) {

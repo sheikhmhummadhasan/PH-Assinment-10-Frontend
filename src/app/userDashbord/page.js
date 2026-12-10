@@ -54,7 +54,7 @@ const UserDashboard = async () => {
         </p>
       </div>
 
-      <div className="bg-white dark:bg-[#131C2E] border border-[#E2E8F0] dark:border-slate-700 p-6">
+      <div className="bg-white dark:bg-[#131C2E] border rounded-xl border-[#E2E8F0] dark:border-slate-700 p-6">
         <div className="flex items-center gap-4">
           {user.image ? (
             <img
@@ -73,8 +73,8 @@ const UserDashboard = async () => {
               {user.name}
             </h2>
             <p className="text-sm text-[#64748B]">{user.email}</p>
-            <span className="inline-block mt-2 text-xs px-3 py-1 bg-[#CCFBF1] text-[#0F766E]">
-              User
+            <span className="inline-block mt-2 rounded text-xs px-3 py-1 bg-[#CCFBF1] text-[#0F766E]">
+              {user.role}
             </span>
           </div>
         </div>
@@ -93,10 +93,10 @@ const UserDashboard = async () => {
               <Link
                 key={card.href}
                 href={card.href}
-                className="bg-white dark:bg-[#131C2E] border border-[#E2E8F0] dark:border-slate-700 p-6 hover:border-[#0F766E] transition group"
+                className="bg-white rounded-2xl dark:bg-[#131C2E] border border-[#E2E8F0] dark:border-slate-700 p-6 hover:border-[#0F766E] transition group"
               >
                 <div className="flex justify-between items-center">
-                  <div className="w-12 h-12 flex items-center justify-center bg-[#CCFBF1] text-[#0F766E]">
+                  <div className="w-12 rounded h-12 flex items-center justify-center bg-[#CCFBF1] text-[#0F766E]">
                     <Icon size={24} />
                   </div>
 

@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   UserRound,
   Ticket,
+  Settings,
   Receipt,
   PlusCircle,
   ClipboardList,
@@ -36,6 +37,11 @@ const DashboardSidebar = ({ type }) => {
       name: "Transaction History",
       href: "/userDashbord/transactions",
       icon: Receipt,
+    },
+    {
+      name: "Settings",
+      href: "/userDashbord/settings",
+      icon: Settings,
     },
   ];
 

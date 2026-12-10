@@ -19,7 +19,6 @@ export const getTickets = async () => {
   const res = await prom.json();
   return res;
 };
-
 // get tickets by id
 export const getTicketsById = async (id) => {
   const prom = await fetch(
@@ -162,3 +161,31 @@ export const deleteTickets = async (id) => {
   const res = await prom.json();
   return res;
 };
+
+// post booking ticket
+export const bookingTicket = async (data) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/bookticket/`,
+    {
+      method: "POST",
+      headers: {
+        'content-type' : 'application/json',
+        ...(await authHeader()),
+      },
+      body:JSON.stringify(data)
+    },
+  );
+  const res = await prom.json();
+  return res;
+};
+// get booking ticket by user id
+export const getBookingTicket = async(id) =>{
+  const prom = await fetch(`${process.env.NEXT_PUBLIC_SURVER_URI}/bookticket/${id}`,{
+    headers:{
+      ...(await authHeader())
+    }
+  });
+  const res = await prom.json();
+  return res;
+}
+
