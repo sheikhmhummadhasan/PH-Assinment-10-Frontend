@@ -12,6 +12,8 @@
     "@better-auth/mongo-adapter": "^1.7.28",
     "@teispace/next-themes": "^3.1.1",
     "better-auth": "^1.7.28",
+    "html2canvas-pro": "^2.6.6",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.80.0",
     "mongodb": "^7.9.1",
     "next": "16.4.6",

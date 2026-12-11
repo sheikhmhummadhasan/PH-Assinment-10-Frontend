@@ -1,3 +1,4 @@
+export const instant = false
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -10,7 +11,7 @@ import {
 import { stripe } from "../lib/stripe";
 import { auth } from "../lib/auth";
 import { headers } from "next/headers";
-import { bookingTicket } from "../lib/machin";
+import { bookingTicket, getTicketsById } from "../lib/machin";
 
 export default async function Success({ searchParams }) {
   const { session_id } = await searchParams;
@@ -44,8 +45,17 @@ export default async function Success({ searchParams }) {
   if (!ticketId || !Number.isInteger(quantity) || quantity < 1) {
     throw new Error("Ticket information is missing");
   }
+  const getTicket = await getTicketsById(ticketId);
+  console.log(getTicket)
   const {payment_status} = session;
+  // console.log(session)
   const payment_history = {
+    ticketTitle : getTicket.ticketTitle,
+    departureTime : getTicket.departureTime,
+    departureDate : getTicket.departureDate,
+    transportType : getTicket.transportType,
+    to : getTicket.to,
+    from : getTicket.from,
     sessionId: session.id,
     ticketId,
     quantity,

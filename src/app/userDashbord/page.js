@@ -1,14 +1,12 @@
-
 import { auth } from "@/app/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import {
-  Ticket,
-  Receipt,
-  UserRound,
-  ArrowUpRight,
-} from "lucide-react";
+import { Ticket, Receipt, UserRound, ArrowUpRight } from "lucide-react";
+import BookingTicketCard from "@/Components/BookingTicketCard";
+import { getBookingTicket } from "../lib/machin";
+import TransactionOverviewCard from "@/Components/TransactionOverviewCard";
+export const instant = false;
 
 const UserDashboard = async () => {
   const session = await auth.api.getSession({
@@ -17,7 +15,9 @@ const UserDashboard = async () => {
 
   if (!session) redirect("/login");
 
-  const user = session.user;
+  const user = session?.user;
+  const userId = session?.user?.id;
+  const booking = await getBookingTicket(userId);
 
   const cards = [
     {
@@ -43,9 +43,7 @@ const UserDashboard = async () => {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-sm text-[#64748B]">
-          Welcome to your dashboard
-        </p>
+        <p className="text-sm text-[#64748B]">Welcome to your dashboard</p>
         <h1 className="text-2xl md:text-3xl font-bold text-[#0F172A] dark:text-white mt-2">
           Hello, {user.name}!
         </h1>
@@ -117,6 +115,38 @@ const UserDashboard = async () => {
             );
           })}
         </div>
+      </div>
+
+      {/* short ticket over view */}
+
+      <div>
+        <h1 className="font-bold text-5xl mb-8">Booking Tickets</h1>
+        <Link href={"/userDashbord/bookings"}>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {booking.map((item) => (
+              <BookingTicketCard
+                key={item._id || item.sessionId}
+                booking={item}
+              />
+            ))}
+          </div>
+        </Link>
+      </div>
+
+      {/* short trx over view */}
+
+      <div>
+        <h1 className="font-bold text-5xl mb-8">Transactions Historys</h1>
+        <Link href={"/userDashbord/transactions"}>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {booking.map((item) => (
+              <TransactionOverviewCard
+                key={item._id || item.sessionId}
+                booking={item}
+              />
+            ))}
+          </div>
+        </Link>
       </div>
     </div>
   );
