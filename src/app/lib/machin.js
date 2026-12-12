@@ -32,6 +32,80 @@ export const getTicketsById = async (id) => {
   const res = await prom.json();
   return res;
 };
+// post ticktes by vandor
+export const postTicket = async (data) =>{
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets`,
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(await authHeader()),
+      },
+      body: JSON.stringify(data),
+    },
+  );
+  const res = await prom.json();
+  return res;
+}
+// avalabel tickets
+export const avalabelTickets = async (id) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets_avalibel/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        ...(await authHeader()),
+      },
+      body: JSON.stringify({ isAvalabel: true }),
+    },
+  );
+  const res = await prom.json();
+  return res;
+}
+// cancel tickets
+export const cancelTickets = async (id) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        ...(await authHeader()),
+      },
+      body: JSON.stringify({ isAvalabel: false }),
+    },
+  );
+  const res = await prom.json();
+  return res;
+}
+// get tickets by userid
+export const getTicketsByUserId = async(id) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets_by_userId/${id}`,
+    {
+      headers: {
+        ...(await authHeader()),
+      },
+    },
+  );
+  const res = await prom.json();
+  return res;
+}
+// get my bookings who has been booked
+export const getBookingsTicketsVendor = async(id) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/mybookings/${id}`,
+    {
+      headers: {
+        ...(await authHeader()),
+      },
+    },
+  );
+  const res = await prom.json();
+  return res;
+}
 
 // get users
 export const getUsers = async () => {

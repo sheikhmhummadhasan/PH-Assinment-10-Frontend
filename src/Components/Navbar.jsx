@@ -20,7 +20,6 @@ import {
 import { authClient } from "@/app/lib/auth-client";
 import { useTheme } from "@teispace/next-themes";
 
-
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -32,15 +31,14 @@ const Navbar = () => {
   const router = useRouter();
 
   const user = session?.user;
-  const userRole = user?.role?.toLowerCase();
-
+  const userRole = (user?.role || user?.accountType || "user").toLowerCase();
   const dashboardPath = {
     user: "/userDashbord",
     vendor: "/vandorDashbord",
     admin: "/adminDashbord",
   };
 
-  const userDashboard = dashboardPath[userRole] || "/dashboard";
+  const userDashboard = dashboardPath[userRole] || "/userDashbord";
 
   const navLinks = [
     {
@@ -99,7 +97,8 @@ const Navbar = () => {
             </span>
 
             <span className="text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#E2E8F0]">
-              Ticket<span className="text-[#0F766E] dark:text-[#2DD4BF]">Bari</span>
+              Ticket
+              <span className="text-[#0F766E] dark:text-[#2DD4BF]">Bari</span>
             </span>
           </Link>
 

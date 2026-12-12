@@ -1,8 +1,10 @@
-export const instant = false
+
+export const instant = false;
+
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "../lib/auth";
-import DashboardSidebar from "@/Components/DashboardSidebar";
+import { auth } from "@/app/lib/auth";
+import DashboardSidebar from "./DashboardSidebar";
 
 const VendorDashboardLayout = async ({ children }) => {
   const session = await auth.api.getSession({
@@ -11,22 +13,22 @@ const VendorDashboardLayout = async ({ children }) => {
 
   if (!session) redirect("/login");
 
-  if (session.user.role === "admin") redirect("/admin");
+  const user = session.user;
 
-  if (session.user.accountType !== "vendor") {
-    redirect("/userDashbord");
-  }
-
-  if (session.user.status === "fraud") {
-    redirect("/");
-  }
+  if (user.status === "fraud") redirect("/");
+  if (user.role === "admin") redirect("/adminDashbord");
+  if (user.accountType !== "vendor") redirect("/userDashbord");
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1220]">
-      <div className="flex flex-col lg:flex-row">
-        <DashboardSidebar type="vendor" />
+      <div className="mx-auto flex max-w-[screen]">
+        <DashboardSidebar
+          type="vendor"
+          user={user}
+          dashboardTitle="Vendor Dashboard"
+        />
 
-        <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

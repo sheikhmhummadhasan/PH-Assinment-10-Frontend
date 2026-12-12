@@ -23,17 +23,17 @@ const SignupPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [preview, setPreview] = useState("");
+  const [photo, setPhoto] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
-  const [error, setError] = useState("");
-
   const [accountType, setAccountType] = useState("user");
   const [companyName, setCompanyName] = useState("");
   const [phone, setPhone] = useState("");
   const [businessType, setBusinessType] = useState("");
   const [businessAddress, setBusinessAddress] = useState("");
   const [businessDescription, setBusinessDescription] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const passwordChecks = {
     length: password.length >= 8,
@@ -44,7 +44,6 @@ const SignupPage = () => {
   };
 
   const isStrongPassword = Object.values(passwordChecks).every(Boolean);
-
   const passwordScore = Object.values(passwordChecks).filter(Boolean).length;
 
   const handlePhotoChange = (event) => {
@@ -64,61 +63,43 @@ const SignupPage = () => {
       return;
     }
 
+    setPhoto(file);
     setPreview(URL.createObjectURL(file));
     setError("");
   };
 
-  const validateForm = (data) => {
-    if (!data.name?.trim() || data.name.trim().length < 2) {
+  const validateForm = () => {
+    if (!name.trim() || name.trim().length < 2) {
       setError("Name must contain at least 2 characters");
       return false;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!emailRegex.test(data.email?.trim() || "")) {
+    if (!emailRegex.test(email.trim())) {
       setError("Please enter a valid email address");
       return false;
     }
 
-    const passwordValue = data.password || "";
-
-    const validPassword =
-      passwordValue.length >= 8 &&
-      /[A-Z]/.test(passwordValue) &&
-      /[a-z]/.test(passwordValue) &&
-      /[0-9]/.test(passwordValue) &&
-      /[^A-Za-z0-9]/.test(passwordValue);
-
-    if (!validPassword) {
+    if (!isStrongPassword) {
       setError(
-        "Password must contain uppercase, lowercase, number, special character and at least 8 characters",
+        "Password must contain uppercase, lowercase, number, special character and at least 8 characters"
       );
       return false;
     }
 
-    if (!(data.photo instanceof File) || data.photo.size === 0) {
+    if (!photo) {
       setError("Please upload your profile photo");
       return false;
     }
 
-    if (!data.photo.type.startsWith("image/")) {
-      setError("Please select a valid image");
-      return false;
-    }
-
-    if (data.photo.size > 5 * 1024 * 1024) {
-      setError("Image size must be less than 5MB");
-      return false;
-    }
-
-    if (data.accountType === "vendor") {
+    if (accountType === "vendor") {
       if (
-        !data.companyName?.trim() ||
-        !data.phone?.trim() ||
-        !data.businessType ||
-        !data.businessAddress?.trim() ||
-        !data.businessDescription?.trim()
+        !companyName.trim() ||
+        !phone.trim() ||
+        !businessType ||
+        !businessAddress.trim() ||
+        !businessDescription.trim()
       ) {
         setError("Please complete all business information");
         return false;
@@ -132,43 +113,51 @@ const SignupPage = () => {
     event.preventDefault();
     setError("");
 
-    const formData = new FormData(event.currentTarget);
-    const data = Object.fromEntries(formData.entries());
-
-    if (!validateForm(data)) return;
+    if (!validateForm()) return;
 
     setLoading(true);
 
     try {
-      const imageUrl = await uploadImage(data.photo);
+      const imageUrl = await uploadImage(photo);
+
+      if (!imageUrl) {
+        throw new Error("Image upload failed");
+      }
 
       const result = await authClient.signUp.email({
-        name: data.name.trim(),
-        email: data.email.trim().toLowerCase(),
-        password: data.password,
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
         image: imageUrl,
-        accountType: data.accountType,
-        status: "pending",
-        companyName: data.companyName?.trim() || "",
-        phone: data.phone?.trim() || "",
-        businessType: data.businessType || "",
-        businessAddress: data.businessAddress?.trim() || "",
-        businessDescription: data.businessDescription?.trim() || "",
+        accountType,
+        companyName: accountType === "vendor" ? companyName.trim() : "",
+        phone: accountType === "vendor" ? phone.trim() : "",
+        businessType: accountType === "vendor" ? businessType : "",
+        businessAddress:
+          accountType === "vendor" ? businessAddress.trim() : "",
+        businessDescription:
+          accountType === "vendor" ? businessDescription.trim() : "",
       });
 
       if (result.error) {
         throw new Error(result.error.message || "Signup failed");
       }
 
-      toast.success("Signup Successful!");
-      router.push("/dashboard/user");
+      toast.success("Signup successful!");
+
+      if (accountType === "vendor") {
+        router.replace("/vandorDashbord");
+      } else {
+        router.replace("/userDashbord");
+      }
+
       router.refresh();
     } catch (error) {
       const message = error.message || "Something went wrong";
 
       if (
         ["already", "duplicate", "unique", "exists"].some((word) =>
-          message.toLowerCase().includes(word),
+          message.toLowerCase().includes(word)
         )
       ) {
         setError("This email is already registered. Please sign in instead.");
@@ -181,13 +170,21 @@ const SignupPage = () => {
   };
 
   const handleGoogleSignup = async () => {
-    setGoogleLoading(true);
     setError("");
+
+    if (accountType === "vendor") {
+      setError(
+        "Please use email signup for Vendor registration. Google signup currently creates a regular User account."
+      );
+      return;
+    }
+
+    setGoogleLoading(true);
 
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/dashboard/user",
+        callbackURL: "/userDashbord",
       });
 
       if (result?.error) {
@@ -211,7 +208,9 @@ const SignupPage = () => {
               TB
             </span>
             Ticket
-            <span className="text-[#0F766E] dark:text-[#2DD4BF]">Bari</span>
+            <span className="text-[#0F766E] dark:text-[#2DD4BF]">
+              Bari
+            </span>
           </Link>
 
           <h1 className="mt-6 text-2xl font-bold text-[#0F172A] dark:text-[#E2E8F0]">
@@ -224,8 +223,6 @@ const SignupPage = () => {
         </div>
 
         <form onSubmit={handleSignup} className="space-y-4">
-          <input type="hidden" name="accountType" value={accountType} />
-
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#0F172A] dark:text-[#E2E8F0]">
               Full Name
@@ -238,7 +235,7 @@ const SignupPage = () => {
                 name="name"
                 type="text"
                 value={name}
-                onChange={(event) => setName(event.target.value)}
+                onChange={(e) => setName(e.target.value)}
                 placeholder="Enter your full name"
                 required
                 className="w-full bg-transparent py-3 text-sm text-[#0F172A] outline-none dark:text-[#E2E8F0]"
@@ -258,7 +255,7 @@ const SignupPage = () => {
                 name="email"
                 type="email"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
                 className="w-full bg-transparent py-3 text-sm text-[#0F172A] outline-none dark:text-[#E2E8F0]"
@@ -322,10 +319,8 @@ const SignupPage = () => {
                 </label>
 
                 <input
-                  name="companyName"
-                  type="text"
                   value={companyName}
-                  onChange={(event) => setCompanyName(event.target.value)}
+                  onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="Enter company name"
                   required
                   className="w-full rounded-md border border-[#E2E8F0] bg-white px-3 py-3 text-sm outline-none focus:border-[#0F766E] dark:border-[#1F2A3D] dark:bg-[#131C2E] dark:text-white"
@@ -338,10 +333,9 @@ const SignupPage = () => {
                 </label>
 
                 <input
-                  name="phone"
                   type="tel"
                   value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
+                  onChange={(e) => setPhone(e.target.value)}
                   placeholder="Enter phone number"
                   required
                   className="w-full rounded-md border border-[#E2E8F0] bg-white px-3 py-3 text-sm outline-none focus:border-[#0F766E] dark:border-[#1F2A3D] dark:bg-[#131C2E] dark:text-white"
@@ -354,9 +348,8 @@ const SignupPage = () => {
                 </label>
 
                 <select
-                  name="businessType"
                   value={businessType}
-                  onChange={(event) => setBusinessType(event.target.value)}
+                  onChange={(e) => setBusinessType(e.target.value)}
                   required
                   className="w-full rounded-md border border-[#E2E8F0] bg-white px-3 py-3 text-sm outline-none focus:border-[#0F766E] dark:border-[#1F2A3D] dark:bg-[#131C2E] dark:text-white"
                 >
@@ -375,10 +368,8 @@ const SignupPage = () => {
                 </label>
 
                 <input
-                  name="businessAddress"
-                  type="text"
                   value={businessAddress}
-                  onChange={(event) => setBusinessAddress(event.target.value)}
+                  onChange={(e) => setBusinessAddress(e.target.value)}
                   placeholder="Enter business address"
                   required
                   className="w-full rounded-md border border-[#E2E8F0] bg-white px-3 py-3 text-sm outline-none focus:border-[#0F766E] dark:border-[#1F2A3D] dark:bg-[#131C2E] dark:text-white"
@@ -391,12 +382,9 @@ const SignupPage = () => {
                 </label>
 
                 <textarea
-                  name="businessDescription"
                   rows={3}
                   value={businessDescription}
-                  onChange={(event) =>
-                    setBusinessDescription(event.target.value)
-                  }
+                  onChange={(e) => setBusinessDescription(e.target.value)}
                   placeholder="Describe your business..."
                   required
                   className="w-full resize-none rounded-md border border-[#E2E8F0] bg-white px-3 py-3 text-sm outline-none focus:border-[#0F766E] dark:border-[#1F2A3D] dark:bg-[#131C2E] dark:text-white"
@@ -433,7 +421,6 @@ const SignupPage = () => {
 
                 <input
                   id="profile-photo"
-                  name="photo"
                   type="file"
                   accept="image/*"
                   onChange={handlePhotoChange}
@@ -456,10 +443,9 @@ const SignupPage = () => {
               <FaLock className="text-[#64748B]" />
 
               <input
-                name="password"
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create a strong password"
                 minLength={8}
                 required
