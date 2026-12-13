@@ -8,7 +8,6 @@ import { getTickets } from "./lib/machin";
 
 const HomePage = async () => {
   const tickets = await getTickets();
-  console.log(tickets)
   return (
     <main>
       <HeroBanner />

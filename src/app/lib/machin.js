@@ -12,6 +12,23 @@ export const authHeader = async () => {
   console.log(header);
   return header;
 };
+// update seat
+
+export const seatUpdate = async (id, quantity) => {
+  const prom = await fetch(
+    `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets_seatUpdate/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "content-type": "application/json",
+        ...(await authHeader()),
+      },
+      body: JSON.stringify({ quantity }),
+    }
+  );
+
+  return await prom.json();
+};
 
 // get all tickets
 export const getTickets = async () => {
@@ -118,6 +135,16 @@ export const getUsers = async () => {
   const res = await prom.json();
   return res;
 };
+// get user by user role
+export const userRole = async(role)=>{
+  const prom = await fetch(`${process.env.NEXT_PUBLIC_SURVER_URI}/users_role/${role}`,{
+    headers:{
+      ...(await authHeader())
+    }
+  });
+  const res = await prom.json();
+  return res;
+}
 // delete users
 export const deleteUsers = async (id) => {
   const prom = await fetch(
@@ -170,6 +197,16 @@ export const advTrueTickets = async (id) => {
   const res = await prom.json();
   return res;
 };
+// get advetisment tickets
+export const getAdvTickets = async() =>{
+  const prom = await fetch(`${process.env.NEXT_PUBLIC_SURVER_URI}/adv_true`,{
+    headers:{
+      ...(await authHeader())
+    }
+  });
+  const res = await prom.json();
+  return res;
+}
 // advFalse tickets
 export const advFalseTickets = async (id) => {
   const prom = await fetch(

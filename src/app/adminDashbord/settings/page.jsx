@@ -1,4 +1,4 @@
-export const instant = false;
+export const instance = false;
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
@@ -13,7 +13,7 @@ const SettingPage = async () => {
     redirect("/login");
   }
 
-  if (session.user.role !== "user") {
+  if (session.user.role !== "admin") {
     redirect("/");
   }
 
@@ -23,6 +23,7 @@ const SettingPage = async () => {
         <h1 className="text-2xl font-extrabold sm:text-3xl">
           Admin Profile
         </h1>
+
         <p className="mt-2 text-sm text-[#64748B] dark:text-slate-400">
           Manage your personal information and account security.
         </p>

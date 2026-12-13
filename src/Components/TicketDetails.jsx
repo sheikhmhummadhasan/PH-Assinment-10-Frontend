@@ -15,6 +15,7 @@ import {
   Users,
   Timer,
 } from "lucide-react";
+import { seatUpdate } from "@/app/lib/machin";
 
 const transportIcons = {
   bus: Bus,
@@ -30,24 +31,21 @@ const TicketDetails = ({ ticket }) => {
   const [bookingLoading, setBookingLoading] = useState(false);
 
   const departureDate = new Date(
-    `${ticket.departureDate}T${ticket.departureTime}`,
+    `${ticket.departureDate}T${ticket.departureTime}`
   );
-
-  const isValidDate = !Number.isNaN(departureDate.getTime());
+  const departureTimestamp = departureDate.getTime();
+  const isValidDate = !Number.isNaN(departureTimestamp);
 
   useEffect(() => {
     if (!isValidDate) return;
-
     const updateCountdown = () => {
-      const difference = departureDate.getTime() - Date.now();
-
+      const difference = departureTimestamp - Date.now();
       if (difference <= 0) {
         setTimeLeft({
           expired: true,
         });
         return;
       }
-
       setTimeLeft({
         expired: false,
         days: Math.floor(difference / (1000 * 60 * 60 * 24)),
@@ -56,34 +54,71 @@ const TicketDetails = ({ ticket }) => {
         seconds: Math.floor((difference / 1000) % 60),
       });
     };
-
     updateCountdown();
-
     const interval = setInterval(updateCountdown, 1000);
-
     return () => clearInterval(interval);
-  }, [departureDate.getTime(), isValidDate]);
+  }, [departureTimestamp, isValidDate]);
 
   const TransportIcon =
     transportIcons[ticket.transportType?.toLowerCase()] || Ticket;
 
   // Available ticket quantity
   const availableSeats = Math.max(0, Number(ticket.quantity) || 0);
-
   // Ticket approval check
   const isApproved = ticket.status === "approved";
-
   // Departure time check
   const isExpired = timeLeft?.expired || !isValidDate;
-
   // Total price calculation
-  const totalPrice = quantity * Number(ticket.price);
+  const totalPrice = (Number(quantity) || 0) * Number(ticket.price);
 
-  // Booking handler - API will be connected later
+  // Booking handler - updates seat first, then submits checkout form
   const handleBooking = async (e) => {
     e.preventDefault();
 
-    alert("api are now connected now!!");
+    const parsedQty = Number(quantity);
+    if (
+      !Number.isInteger(parsedQty) ||
+      parsedQty < 1 ||
+      (availableSeats > 0 && parsedQty > availableSeats)
+    ) {
+      alert("Invalid ticket quantity");
+      return;
+    }
+
+    try {
+      setBookingLoading(true);
+      const seat = availableSeats - parsedQty;
+      const result = await seatUpdate(ticket._id, seat);
+
+      if (result?.modifiedCount > 0) {
+        // Seat updated successfully, now submit to checkout_sessions
+        const checkoutForm = document.createElement("form");
+        checkoutForm.method = "POST";
+        checkoutForm.action = "/api/checkout_sessions";
+
+        const ticketInput = document.createElement("input");
+        ticketInput.type = "hidden";
+        ticketInput.name = "ticketId";
+        ticketInput.value = ticket._id;
+
+        const qtyInput = document.createElement("input");
+        qtyInput.type = "hidden";
+        qtyInput.name = "quantity";
+        qtyInput.value = String(parsedQty);
+
+        checkoutForm.appendChild(ticketInput);
+        checkoutForm.appendChild(qtyInput);
+        document.body.appendChild(checkoutForm);
+        checkoutForm.submit();
+      } else {
+        alert("Seat update failed");
+        setBookingLoading(false);
+      }
+    } catch (error) {
+      console.error("Booking error:", error);
+      alert("Something went wrong while booking");
+      setBookingLoading(false);
+    }
   };
 
   return (
@@ -239,16 +274,8 @@ const TicketDetails = ({ ticket }) => {
                   setQuantity(1);
                   setModalOpen(true);
                 }}
-                // disabled={!canBook}
                 className="w-full rounded-lg bg-[#0F766E] py-4 font-bold text-white transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:bg-gray-400"
               >
-                {/* {!isApproved
-                  ? "Not Approved Yet"
-                  : isExpired
-                    ? "Departure Passed"
-                    : availableSeats === 0
-                      ? "Sold Out"
-                      : "Book Now"} */}
                 Book now
               </button>
 
@@ -320,11 +347,22 @@ const TicketDetails = ({ ticket }) => {
               <input
                 type="number"
                 min="1"
-                max={availableSeats}
+                max={availableSeats > 0 ? availableSeats : undefined}
                 value={quantity}
                 onChange={(e) => {
                   const value = e.target.value;
-                  setQuantity(value === "" ? "" : Number(value));
+                  if (value === "") {
+                    setQuantity("");
+                    return;
+                  }
+                  const parsed = parseInt(value, 10);
+                  if (!Number.isNaN(parsed)) {
+                    if (availableSeats > 0) {
+                      setQuantity(Math.min(Math.max(parsed, 1), availableSeats));
+                    } else {
+                      setQuantity(Math.max(parsed, 1));
+                    }
+                  }
                 }}
                 className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-[#0F172A] outline-none focus:border-[#0F766E] dark:border-white/10 dark:bg-[#0B1220] dark:text-white"
                 required
@@ -354,7 +392,7 @@ const TicketDetails = ({ ticket }) => {
                   <span>Total Price</span>
 
                   <span className="text-[#0F766E]">
-                    ৳{Number.isInteger(quantity) ? totalPrice : 0}
+                    ৳{Number.isInteger(Number(quantity)) ? totalPrice : 0}
                   </span>
                 </div>
               </div>
@@ -363,27 +401,19 @@ const TicketDetails = ({ ticket }) => {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
+                  disabled={bookingLoading}
                   className="flex-1 rounded-lg border border-[#E2E8F0] bg-white py-3 text-sm font-semibold text-[#64748B] transition-all duration-200 hover:bg-gray-50 active:scale-[0.98] dark:border-white/10 dark:bg-[#131C2E] dark:text-gray-300 dark:hover:bg-white/5"
                 >
                   Cancel
                 </button>
 
-                <form
-                  action="/api/checkout_sessions"
-                  method="POST"
-                  className="flex-1"
+                <button
+                  type="submit"
+                  disabled={bookingLoading || availableSeats === 0}
+                  className="flex-1 rounded-lg bg-[#0F766E] py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#115E59] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-gray-400 disabled:shadow-none"
                 >
-                  <input type="hidden" name="ticketId" value={ticket._id} />
-                  <input type="hidden" name="quantity" value={quantity} />
-                  <button
-                    type="submit"
-                    role="link"
-                    disabled={bookingLoading}
-                    className="w-full rounded-lg bg-[#0F766E] py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#115E59] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-gray-400 disabled:shadow-none"
-                  >
-                    {bookingLoading ? "Processing..." : "Confirm Booking"}
-                  </button>
-                </form>
+                  {bookingLoading ? "Processing..." : "Confirm Booking"}
+                </button>
               </div>
             </form>
           </div>

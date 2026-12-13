@@ -164,7 +164,7 @@ const VendorDashboardPage = async () => {
             Vendor Overview
           </h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Welcome back, {session.user.name || "Vendor"}! Here's your business summary.
+            Welcome back, {session.user.name || "Vendor"}! Here is your business summary.
           </p>
         </div>
 
@@ -343,7 +343,7 @@ const VendorDashboardPage = async () => {
 
         {recentTickets.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500">
-            You haven't added any tickets yet.
+            You have not added any tickets yet.
           </div>
         ) : (
           <div className="overflow-x-auto">

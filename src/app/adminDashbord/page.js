@@ -1,4 +1,4 @@
-
+export const instance = false;
 import Link from "next/link";
 import {
   Users,
@@ -11,30 +11,40 @@ import {
   Clock3,
 } from "lucide-react";
 import DashboardCharts from "@/Components/DashboardCharts";
+import { getAdvTickets, getTickets, getUsers, userRole } from "../lib/machin";
 
 
-const stats = [
+
+
+const DashboardPage = async() => {
+
+  const users = await userRole('user')
+  const vendors = await userRole('vendor')
+  const tickets = await getTickets()
+  const advTrue = await getAdvTickets()
+
+  const stats = [
   {
     title: "Total Users",
-    value: "—",
+    value: users.length,
     description: "Registered platform users",
     icon: Users,
   },
   {
     title: "Total Vendors",
-    value: "—",
+    value: vendors.length,
     description: "Registered vendors",
     icon: Building2,
   },
   {
     title: "Total Tickets",
-    value: "—",
+    value: tickets.length,
     description: "Tickets submitted",
     icon: Ticket,
   },
   {
     title: "Advertised Tickets",
-    value: "—",
+    value: advTrue.length,
     description: "Maximum 6 allowed",
     icon: Megaphone,
   },
@@ -75,7 +85,6 @@ const responsibilities = [
   "Manage homepage advertisements",
 ];
 
-const DashboardPage = () => {
   return (
     <div className="space-y-8">
       <section className="relative overflow-hidden rounded-3xl bg-[#0F766E] p-6 text-white sm:p-8">
@@ -154,7 +163,7 @@ const DashboardPage = () => {
         </div>
       </section>
 
-      <DashboardCharts />
+      <DashboardCharts users={users} vendors={vendors} tickets={tickets} advTrue={advTrue} />
 
       <section className="grid gap-6 xl:grid-cols-3">
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#131C2E] xl:col-span-2">
