@@ -1,12 +1,13 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   UserRound,
   Mail,
   Phone,
-  Camera,
   LockKeyhole,
   Save,
   X,
@@ -15,7 +16,10 @@ import {
 import { authClient } from "@/app/lib/auth-client";
 
 const AdminProfileForm = ({ user }) => {
+  const router = useRouter();
+
   const [name, setName] = useState(user?.name || "");
+  const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState(user?.phone || "");
   const [image, setImage] = useState(user?.image || "");
   const [imageFile, setImageFile] = useState(null);
@@ -29,6 +33,14 @@ const AdminProfileForm = ({ user }) => {
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  // useEffect(() => {
+  //   setName(user?.name || "");
+  //   setEmail(user?.email || "");
+  //   setPhone(user?.phone || "");
+  //   setImage(user?.image || "");
+  //   setImagePreview(user?.image || "");
+  // }, [user]);
 
   useEffect(() => {
     if (!imagePreview?.startsWith("blob:")) return;
@@ -70,19 +82,32 @@ const AdminProfileForm = ({ user }) => {
     setError("");
 
     try {
+      const newName = name.trim();
+      const newEmail = email.trim().toLowerCase();
+      const newPhone = phone.trim();
+
+      if (!newName || !newEmail) {
+        throw new Error("Name and email are required.");
+      }
+
       let imageUrl = image;
 
       if (imageFile) {
-        const formData = new FormData();
+        const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
 
+        if (!apiKey) {
+          throw new Error("ImageBB API key is missing.");
+        }
+
+        const formData = new FormData();
         formData.append("image", imageFile);
 
         const uploadResponse = await fetch(
-          `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+          `https://api.imgbb.com/1/upload?key=${apiKey}`,
           {
             method: "POST",
             body: formData,
-          },
+          }
         );
 
         const uploadData = await uploadResponse.json();
@@ -94,21 +119,39 @@ const AdminProfileForm = ({ user }) => {
         imageUrl = uploadData.data.url;
       }
 
-      const result = await authClient.updateUser({
-        name,
+      const profileResult = await authClient.updateUser({
+        name: newName,
         image: imageUrl,
-        phone,
+        phone: newPhone,
       });
 
-      if (result.error) {
-        throw new Error(result.error.message || "Profile update failed.");
+      if (profileResult.error) {
+        throw new Error(profileResult.error.message);
       }
 
       setImage(imageUrl);
       setImagePreview(imageUrl);
       setImageFile(null);
 
-      setMessage("Profile updated successfully.");
+      let emailMessage = "";
+
+      if (newEmail !== user?.email?.toLowerCase()) {
+        const emailResult = await authClient.changeEmail({
+          newEmail,
+          callbackURL: "/admin/settings",
+        });
+
+        if (emailResult.error) {
+          throw new Error(emailResult.error.message);
+        }
+
+        emailMessage =
+          " Verification email sent. Check your new email inbox.";
+      }
+
+      setMessage("Profile updated successfully." + emailMessage);
+
+      router.refresh();
     } catch (err) {
       setError(err.message || "Something went wrong.");
     } finally {
@@ -124,6 +167,10 @@ const AdminProfileForm = ({ user }) => {
     setError("");
 
     try {
+      if (newPassword.length < 8) {
+        throw new Error("New password must be at least 8 characters.");
+      }
+
       const result = await authClient.changePassword({
         currentPassword,
         newPassword,
@@ -131,12 +178,11 @@ const AdminProfileForm = ({ user }) => {
       });
 
       if (result.error) {
-        throw new Error(result.error.message || "Password update failed.");
+        throw new Error(result.error.message);
       }
 
       setCurrentPassword("");
       setNewPassword("");
-
       setMessage("Password changed successfully.");
     } catch (err) {
       setError(err.message || "Password change failed.");
@@ -147,6 +193,7 @@ const AdminProfileForm = ({ user }) => {
 
   const handleCancel = () => {
     setName(user?.name || "");
+    setEmail(user?.email || "");
     setPhone(user?.phone || "");
     setImage(user?.image || "");
     setImageFile(null);
@@ -158,20 +205,20 @@ const AdminProfileForm = ({ user }) => {
   return (
     <div className="space-y-6">
       {message && (
-        <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
+        <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700">
           {message}
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error}
         </div>
       )}
 
       <form
         onSubmit={handleProfileUpdate}
-        className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#131C2E] sm:p-7"
+        className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#131C2E] sm:p-7"
       >
         <div className="flex flex-col gap-5 border-b border-[#E2E8F0] pb-6 dark:border-white/10 sm:flex-row sm:items-center">
           <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#CCFBF1] bg-[#CCFBF1] text-3xl font-bold text-[#0F766E]">
@@ -189,14 +236,16 @@ const AdminProfileForm = ({ user }) => {
             )}
           </div>
 
-          <div className="min-w-0">
-            <h2 className="text-lg font-bold">{name || "Administrator"}</h2>
+          <div>
+            <h2 className="text-lg font-bold">
+              {name || "Administrator"}
+            </h2>
 
             <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
               {user?.email}
             </p>
 
-            <span className="mt-2 inline-flex rounded-full bg-[#CCFBF1] px-3 py-1 text-xs font-bold text-[#0F766E]">
+            <span className="mt-2 inline-flex rounded-lg bg-[#CCFBF1] px-3 py-1 text-xs font-bold text-[#0F766E]">
               ADMINISTRATOR
             </span>
           </div>
@@ -204,7 +253,6 @@ const AdminProfileForm = ({ user }) => {
 
         <div className="mt-6">
           <h2 className="text-lg font-bold">Personal Information</h2>
-
           <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
             Update your profile details.
           </p>
@@ -217,16 +265,13 @@ const AdminProfileForm = ({ user }) => {
             </label>
 
             <div className="relative">
-              <UserRound
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"
-                size={18}
-              />
+              <UserRound className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" size={18} />
 
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#E2E8F0] bg-transparent py-3 pl-10 pr-4 outline-none focus:border-[#0F766E] dark:border-white/10"
+                className="w-full rounded-lg border border-[#E2E8F0] bg-transparent py-3 pl-10 pr-4 outline-none focus:border-[#0F766E] dark:border-white/10"
                 placeholder="Your name"
               />
             </div>
@@ -238,20 +283,20 @@ const AdminProfileForm = ({ user }) => {
             </label>
 
             <div className="relative">
-              <Mail
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"
-                size={18}
-              />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" size={18} />
 
               <input
-                value={user?.email || ""}
-                readOnly
-                className="w-full cursor-not-allowed rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] py-3 pl-10 pr-4 text-[#64748B] outline-none dark:border-white/10 dark:bg-white/5"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full rounded-lg border border-[#E2E8F0] bg-transparent py-3 pl-10 pr-4 outline-none focus:border-[#0F766E] dark:border-white/10"
+                placeholder="Your email address"
               />
             </div>
 
             <p className="mt-1 text-xs text-[#94A3B8]">
-              Email verification is required to change this address.
+              A verification email is required to change your email.
             </p>
           </div>
 
@@ -261,24 +306,27 @@ const AdminProfileForm = ({ user }) => {
             </label>
 
             <div className="relative">
-              <Phone
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"
-                size={18}
-              />
+              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" size={18} />
 
               <input
-                value={user?.phone || phone}
+                type="tel"
+                value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-xl border border-[#E2E8F0] bg-transparent py-3 pl-10 pr-4 outline-none focus:border-[#0F766E] dark:border-white/10"
+                className="w-full rounded-lg border border-[#E2E8F0] bg-transparent py-3 pl-10 pr-4 outline-none focus:border-[#0F766E] dark:border-white/10"
                 placeholder="Enter phone number"
               />
             </div>
           </div>
 
           <div>
-            <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E2E8F0] px-3 py-2 text-xs font-semibold transition hover:border-[#0F766E] hover:text-[#0F766E] dark:border-white/10">
-              <Upload size={15} />
-              Choose Profile Picture
+            <label className="mb-2 block text-sm font-semibold">
+              Profile Picture
+            </label>
+
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E2E8F0] px-4 py-3 text-sm font-semibold hover:border-[#0F766E] hover:text-[#0F766E] dark:border-white/10">
+              <Upload size={17} />
+              Choose Image
+
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -297,7 +345,7 @@ const AdminProfileForm = ({ user }) => {
           <button
             type="button"
             onClick={handleCancel}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] px-5 py-3 text-sm font-semibold transition hover:bg-[#F1F5F9] dark:border-white/10 dark:hover:bg-white/5"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] px-5 py-3 text-sm font-semibold hover:bg-[#F1F5F9] dark:border-white/10 dark:hover:bg-white/5"
           >
             <X size={17} />
             Cancel
@@ -306,7 +354,7 @@ const AdminProfileForm = ({ user }) => {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white hover:bg-[#115E59] disabled:opacity-60"
           >
             <Save size={17} />
             {loading ? "Saving..." : "Save Changes"}
@@ -316,16 +364,15 @@ const AdminProfileForm = ({ user }) => {
 
       <form
         onSubmit={handlePasswordUpdate}
-        className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#131C2E] sm:p-7"
+        className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#131C2E] sm:p-7"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#F97316]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#FFF7ED] text-[#F97316]">
             <LockKeyhole size={21} />
           </div>
 
           <div>
             <h2 className="text-lg font-bold">Change Password</h2>
-
             <p className="text-sm text-[#64748B] dark:text-slate-400">
               Keep your administrator account secure.
             </p>
@@ -344,7 +391,7 @@ const AdminProfileForm = ({ user }) => {
               onChange={(e) => setCurrentPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="w-full rounded-xl border border-[#E2E8F0] bg-transparent px-4 py-3 outline-none focus:border-[#0F766E] dark:border-white/10"
+              className="w-full rounded-lg border border-[#E2E8F0] bg-transparent px-4 py-3 outline-none focus:border-[#0F766E] dark:border-white/10"
               placeholder="Enter current password"
             />
           </div>
@@ -361,7 +408,7 @@ const AdminProfileForm = ({ user }) => {
               required
               minLength={8}
               autoComplete="new-password"
-              className="w-full rounded-xl border border-[#E2E8F0] bg-transparent px-4 py-3 outline-none focus:border-[#0F766E] dark:border-white/10"
+              className="w-full rounded-lg border border-[#E2E8F0] bg-transparent px-4 py-3 outline-none focus:border-[#0F766E] dark:border-white/10"
               placeholder="Enter new password"
             />
           </div>
@@ -371,7 +418,7 @@ const AdminProfileForm = ({ user }) => {
           <button
             type="submit"
             disabled={passwordLoading}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white hover:bg-[#115E59] disabled:opacity-60"
           >
             <LockKeyhole size={17} />
             {passwordLoading ? "Updating..." : "Update Password"}

@@ -28,7 +28,6 @@ const ManageTicketClient = ({ initialTickets = [] }) => {
   });
 
   const handleApprove = async (id, status) => {
-    // console.log(status)
     try {
       await approveTickets(id, status);
       toast.success("Ticket approved successfully!");
@@ -39,7 +38,6 @@ const ManageTicketClient = ({ initialTickets = [] }) => {
   };
 
   const handleReject = async (id, status) => {
-    // console.log(status)
     try {
       await rejectTickets(id, status);
       toast.success("Ticket rejected successfully!");
@@ -112,7 +110,6 @@ const ManageTicketClient = ({ initialTickets = [] }) => {
                 const status = ticket.status;
                 const isApproved = status === "approved";
                 const isRejected = status === "rejected";
-                // console.log(ticket)
                 return (
                   <tr
                     key={ticketId}

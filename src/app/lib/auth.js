@@ -6,7 +6,8 @@ import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements, adminAc } from "better-auth/plugins/admin/access";
 
 const client = new MongoClient(process.env.MONGODB_URI);
-const db = client.db(process.env.AUTH_USER);
+export const db = client.db(process.env.AUTH_USER);
+
 const ac = createAccessControl(defaultStatements);
 
 const adminRole = ac.newRole({
@@ -14,8 +15,8 @@ const adminRole = ac.newRole({
 });
 
 const userRole = ac.newRole({});
-
 const vendorRole = ac.newRole({});
+
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
@@ -25,19 +26,17 @@ export const auth = betterAuth({
   }),
 
   databaseHooks: {
-  user: {
-    create: {
-      before: async (user) => {
-        return {
+    user: {
+      create: {
+        before: async (user) => ({
           data: {
             ...user,
             role: user.accountType === "vendor" ? "vendor" : "user",
           },
-        };
+        }),
       },
     },
   },
-},
 
   emailAndPassword: {
     enabled: true,
@@ -57,6 +56,10 @@ export const auth = betterAuth({
   ],
 
   user: {
+    changeEmail: {
+      enabled: true,
+      updateEmailWithoutVerification: true,
+    },
     additionalFields: {
       accountType: {
         type: "string",
@@ -64,38 +67,32 @@ export const auth = betterAuth({
         defaultValue: "user",
         input: true,
       },
-
       status: {
         type: "string",
         required: false,
         defaultValue: "pending",
         input: false,
       },
-
-      companyName: {
-        type: "string",
-        required: false,
-        input: true,
-      },
-
       phone: {
         type: "string",
         required: false,
         input: true,
       },
-
+      companyName: {
+        type: "string",
+        required: false,
+        input: true,
+      },
       businessType: {
         type: "string",
         required: false,
         input: true,
       },
-
       businessAddress: {
         type: "string",
         required: false,
         input: true,
       },
-
       businessDescription: {
         type: "string",
         required: false,

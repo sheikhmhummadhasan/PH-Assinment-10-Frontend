@@ -28,7 +28,6 @@ const SigninPage = () => {
         email,
         password,
       });
-      console.log(result)
       if (result.error) {
         throw new Error(result.error.message || "Sign in failed");
       }

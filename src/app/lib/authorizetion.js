@@ -15,7 +15,7 @@ export const requireMentRole = async (role) => {
   const user = await getUserSession();
 
   if (!user) {
-    redirect("/signin");
+    redirect("/login");
   }
 
   if (user.role !== role) {

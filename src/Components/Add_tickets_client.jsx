@@ -99,7 +99,6 @@ const Add_tickets_client = () => {
       router.refresh();
     } catch (error) {
       toast.error(error.message || "Something went wrong");
-      console.log(error)
     } finally {
       setLoading(false);
     }

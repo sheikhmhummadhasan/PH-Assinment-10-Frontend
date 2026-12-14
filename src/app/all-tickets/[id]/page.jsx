@@ -6,7 +6,6 @@ export const instant = false
 const TicketsDetailsPage = async({params}) => {
   const { id } = await params;
   const ticket = await getTicketsById(id);
-    console.log(ticket)
     if (!ticket) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1220]">

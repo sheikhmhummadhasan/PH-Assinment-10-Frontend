@@ -1,4 +1,4 @@
-export const instance = false;
+export const instant = false
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";

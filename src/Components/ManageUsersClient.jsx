@@ -16,11 +16,8 @@ import {
 const ManageUsersClient = ({ initialUsers }) => {
   const router = useRouter();
   const [search, setSearch] = useState("");
-console.log(initialUsers)
-
   const filteredUsers = initialUsers.filter((user) => {
     const searchText = search.toLowerCase();
-
     return (
       user.role === "user" &&
       (user.name?.toLowerCase().includes(searchText) ||
@@ -47,13 +44,6 @@ console.log(initialUsers)
 
     try {
       await deleteUsers(id);
-
-      setUsers((prevUsers) =>
-        prevUsers.filter(
-          (user) => String(user.id || user._id) !== String(id)
-        )
-      );
-
       toast.success("User deleted successfully!");
       router.refresh();
     } catch (error) {

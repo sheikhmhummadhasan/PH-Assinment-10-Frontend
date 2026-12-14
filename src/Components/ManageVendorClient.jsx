@@ -25,8 +25,6 @@ const ManageVendorClient = ({ initialUsers = [] }) => {
         vendor.email?.toLowerCase().includes(searchText))
     );
   });
-  console.log(filteredUsers)
-
   const handleApprove = async (id, status) => {
     try {
       await approveUsers(id, status);
@@ -47,13 +45,6 @@ const ManageVendorClient = ({ initialUsers = [] }) => {
 
     try {
       await deleteUsers(id);
-
-      setUsers((prevUsers) =>
-        prevUsers.filter(
-          (vendor) => String(vendor.id || vendor._id) !== String(id)
-        )
-      );
-
       toast.success("Vendor deleted successfully!");
       router.refresh();
     } catch (error) {

@@ -46,9 +46,7 @@ export default async function Success({ searchParams }) {
     throw new Error("Ticket information is missing");
   }
   const getTicket = await getTicketsById(ticketId);
-  console.log(getTicket)
   const {payment_status} = session;
-  // console.log(session)
   const payment_history = {
     ticketTitle : getTicket.ticketTitle,
     departureTime : getTicket.departureTime,

@@ -9,7 +9,6 @@ export const authHeader = async () => {
         authorization: `Bearer ${token}`,
       }
     : {};
-  console.log(header);
   return header;
 };
 // update seat
@@ -226,7 +225,6 @@ export const advFalseTickets = async (id) => {
 
 // approved tickets
 export const approveTickets = async (id, status) => {
-  console.log(status);
   const prom = await fetch(
     `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets/${id}`,
     {
@@ -243,7 +241,6 @@ export const approveTickets = async (id, status) => {
 };
 // reject tickets
 export const rejectTickets = async (id, status) => {
-  console.log(status);
   const prom = await fetch(
     `${process.env.NEXT_PUBLIC_SURVER_URI}/tickets_reject/${id}`,
     {

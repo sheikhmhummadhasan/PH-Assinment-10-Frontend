@@ -13,9 +13,6 @@ import {
 import DashboardCharts from "@/Components/DashboardCharts";
 import { getAdvTickets, getTickets, getUsers, userRole } from "../lib/machin";
 
-
-
-
 const DashboardPage = async() => {
 
   const users = await userRole('user')

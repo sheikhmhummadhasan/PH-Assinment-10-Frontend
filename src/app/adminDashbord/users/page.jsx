@@ -14,10 +14,7 @@ const ManageUsersPage = async () => {
   });
   if (!session) redirect("/login");
   if (session.user.role !== "admin") redirect("/");
-
   let users = await getUsers();
-  console.log(users)
-
   try {
     const result = await auth.api.listUsers({
       headers: await headers(),
@@ -26,7 +23,6 @@ const ManageUsersPage = async () => {
         offset: 0,
       },
     });
-
     users = result?.users || [];
   } catch (error) {
     console.error("Failed to load users:", error);
