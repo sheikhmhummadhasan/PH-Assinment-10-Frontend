@@ -9,6 +9,7 @@ const ThemeProvider = ({ children }) => {
       defaultTheme="light"
       enableSystem={false}
       enableColorScheme={false}
+      // forcedTheme="light"
     >
       {children}
     </NextThemesProvider>

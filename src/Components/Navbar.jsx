@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -94,6 +94,7 @@ const Navbar = () => {
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#0B1220]">
               <FaBusAlt size={21} />
+              {/* <img src="ticketbari_logo.png" alt="logo" size={21}/> */}
             </span>
 
             <span className="text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#E2E8F0]">
