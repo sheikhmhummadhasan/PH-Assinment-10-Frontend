@@ -25,6 +25,10 @@ export const auth = betterAuth({
     client,
   }),
 
+  trustedOrigins: [
+    "http://localhost:3000",
+    "https://ph-assinment-10-frontend.vercel.app",
+  ],
   databaseHooks: {
     user: {
       create: {
