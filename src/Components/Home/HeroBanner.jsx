@@ -32,7 +32,7 @@ const HeroBanner = () => {
             </Link>
 
             <Link
-              href="/about"
+              href="/"
               className="rounded-xl border border-[#E2E8F0] px-6 py-4 font-semibold text-[#0F172A] transition hover:bg-white dark:border-white/10 dark:text-white dark:hover:bg-[#131C2E]"
             >
               Learn More
